@@ -528,6 +528,7 @@ local function createTracker(adapter, settings)
 
         return self.adapter.anchor(entity, {
             parent = parent,
+            categoryID = "auto",
             text = string.format("<col=%06X>%s</col>", rgb, name),
             font = self:fontID(),
             width = width,
@@ -915,6 +916,7 @@ local function notifyCats(entities, center)
             ---@type PrettyUI.AchievementPopup?
             local popup
             popup = prettyui.AchievementPopup.show({
+                categoryID = "auto",
                 title = "CAT SPOTTED!",
                 text = "Jennifurr has been spotted!",
                 onComplete = function()
