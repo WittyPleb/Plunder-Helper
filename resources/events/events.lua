@@ -1,4 +1,4 @@
----@alias PlunderEntity Loc|NPC
+---@alias PlunderEntity LocEntity|NPCEntity
 ---@alias PlunderEntityKey string|integer
 ---@alias PlunderEntitySource fun(center: CoordGrid): PlunderEntity[]?
 ---@alias PlunderSettingValue boolean|integer
@@ -54,11 +54,9 @@
 ---@field aabbFillSignature? string
 ---@field aabbOutlineSignature? string
 
----@class PlunderTracker
----@field adapter PlunderTrackerAdapter
----@field settings PlunderTrackerSettings
----@field tracked table<PlunderEntityKey, PlunderTrackedEntry>
----@field configIDs table<integer, boolean>
+---Every tracker has a source after createTracker applies the default.
+---@class PlunderResolvedAdapter : PlunderTrackerAdapter
+---@field source PlunderEntitySource
 
 ---Public setters and color getters are installed by bindCategory and bindEnabled.
 ---@class PlunderEvents
@@ -262,10 +260,10 @@ local trackers = {}
 ---@type table<PlunderEntitySource, table<integer, PlunderTracker[]>>
 local trackersByConfigID = {}
 ---@param center CoordGrid
----@return Loc[]?
+---@return LocEntity[]?
 local function nearbyLocs(center) return LocList.ByDistance(center, TRACKING_RADIUS, true) end
 ---@param center CoordGrid
----@return NPC[]?
+---@return NPCEntity[]?
 local function nearbyNPCs(center) return NPCList.ByDistance(center, TRACKING_RADIUS) end
 ---@type (fun())?
 local updateAll = nil
@@ -396,10 +394,14 @@ local function ensureHighlightLayer()
     local parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_BOTTOM)
     if not parent then log("Cannot find PlunderHelper highlight layer")
     elseif not runtimeSubscribed then
+        ---@cast parent ui.ComponentCollection
         highlightLayer = ui.Layer.new(parent)
         highlightLayer:SetSize(0, 0, 1.0, 1.0)
         highlightLayer.clickthrough = true
         highlightLayer.hidden = isWorldMapOpen()
+        -- Both callbacks are assigned before SubscribeAll runs.
+        ---@cast updateAll -nil
+        ---@cast drawTileMarkers -nil
         Event.Logic.Subscribe("tracker_update", updateAll)
         Event.Draw.Subscribe("tracker_tile_markers", drawTileMarkers)
         runtimeSubscribed = true
@@ -412,7 +414,13 @@ end
 ---@return PlunderTracker
 local function createTracker(adapter, settings)
     adapter.source = adapter.source or nearbyLocs
-    ---@type PlunderTracker
+    ---@cast adapter PlunderResolvedAdapter
+
+    ---@class PlunderTracker
+    ---@field adapter PlunderResolvedAdapter
+    ---@field settings PlunderTrackerSettings
+    ---@field tracked table<PlunderEntityKey, PlunderTrackedEntry>
+    ---@field configIDs table<integer, boolean>
     local tracker = {
         adapter = adapter,
         settings = settings,
@@ -681,14 +689,14 @@ local function createTracker(adapter, settings)
     return tracker
 end
 
----@param loc Loc
+---@param loc LocEntity
 ---@return string
 local function locSlotKey(loc)
     local coord = loc.coordGrid
     return string.format("%d:%d:%d:%s:%s", coord.level, coord.x, coord.z, loc.shapeType, loc.rotationType)
 end
 
----@param loc Loc
+---@param loc LocEntity
 ---@return string
 local function locKey(loc)
     local configID = loc.isMultiLoc and loc.parentConfigID or loc.configID
@@ -891,7 +899,7 @@ local enemiesTracker = createTracker({
     fullSize = "enemiesTileMarkerFullSize"
 })
 
----@type table<integer, NPC>
+---@type table<integer, NPCEntity>
 local notifiedCats = {}
 ---@type table<PrettyUI.AchievementPopup, boolean>
 local catPopups = {}
@@ -901,7 +909,7 @@ local function catNotificationEnabled()
     return Settings:GetBool("catNotificationEnabled") == true
 end
 
----@param entities NPC[]
+---@param entities NPCEntity[]
 ---@param center CoordGrid?
 ---@return nil
 local function notifyCats(entities, center)
@@ -1066,8 +1074,10 @@ local function bindCategory(stem, group)
             if kind == "color" then
                 Settings:SetString(setting, string.format("%08X", value or fallback))
             elseif kind == "int" then
+                ---@cast value integer
                 Settings:SetInt(setting, value)
             else
+                ---@cast value boolean
                 Settings:SetBool(setting, value)
             end
             for _, tracker in ipairs(group) do

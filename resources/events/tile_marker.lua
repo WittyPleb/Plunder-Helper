@@ -84,7 +84,7 @@ local function topology(width, depth)
 end
 
 ---Draw a terrain-following marker, reusing compatible cached geometry.
----@param entity Loc|NPC|nil
+---@param entity LocEntity|NPCEntity|nil
 ---@param width integer
 ---@param depth integer
 ---@param outlineColor integer Packed RGBA color.

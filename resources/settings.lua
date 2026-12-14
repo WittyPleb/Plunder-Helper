@@ -1,7 +1,7 @@
 ---@class PlunderSettings
 local Settings = {}
 
----@type table<string, boolean|number|string|table>
+---@type table<string, boolean|number|string|table|nil>
 local values = {}
 
 ---@type table<string, boolean>
@@ -10,7 +10,6 @@ local loaded = {}
 ---Missing values are normalized to false.
 ---@param key string
 ---@return boolean
-
 function Settings:GetBool(key)
     if not loaded[key] then
         values[key] = PersistentDB:Get(key) == true
