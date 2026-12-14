@@ -3,7 +3,7 @@ local Sarcophagus = {}
 local Tracking = require("resources/ui/tracking")
 
 ---Build this category's settings controls.
----@param page prettyui.SimpleView
+---@param page PrettyUI.SimpleView|PrettyUI.TabPage
 ---@param events PlunderEvents
 ---@return nil
 function Sarcophagus.Create(page, events)

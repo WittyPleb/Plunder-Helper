@@ -26,7 +26,7 @@ local Tracking = {}
 local Settings = require("resources/settings")
 local Colors = require("resources/ui/colors")
 
----@param page prettyui.SimpleView
+---@param page PrettyUI.SimpleView|PrettyUI.TabPage
 ---@param events PlunderEvents
 ---@param options PlunderTrackingOptions
 ---@return nil

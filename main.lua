@@ -5,9 +5,9 @@ local events = require("resources/events/events")
 
 events.SubscribeAll()
 
----@type PlunderUIHandle|prettyui.Window|prettyui.SimpleView|nil
+---@type PlunderUIHandle|PrettyUI.Window|PrettyUI.SimpleView|nil
 local activeWindow
----@type prettyui.SimpleView?
+---@type PrettyUI.SimpleView?
 local contentView
 ---@type boolean?
 local contentViewOpen

@@ -24,7 +24,7 @@
 local Colors = {}
 
 ---Build aligned color pickers and their visibility controls.
----@param page prettyui.SimpleView
+---@param page PrettyUI.SimpleView|PrettyUI.TabPage
 ---@param colors PlunderColorSetting[]
 ---@return nil
 function Colors.Create(page, colors)
@@ -61,6 +61,7 @@ function Colors.Create(page, colors)
             inline = index > 1,
             onChange = setting.onToggle
         })
+        ---@cast checkbox PrettyUI.CheckboxButton|{root:{x:number}}
         columnPositions[index] = checkbox.root.x
         extraRows = math.max(extraRows, #(setting.extraToggles or {}))
     end

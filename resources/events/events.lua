@@ -19,19 +19,13 @@
 ---@field tileIgnoreDepth string
 ---@field fullSize? string
 
----@class PlunderTooltipOptions
----@field parent ui.Layer
----@field text string
----@field font integer
----@field width integer
----@field height integer
----@field hidden boolean
+---@alias PlunderTooltipOptions PrettyUI.AnchoredTooltipOptions
 
 ---@class PlunderTrackerAdapter
 ---@field ids integer[]
 ---@field source? PlunderEntitySource Defaults to nearby locations.
 ---@field key fun(entity: PlunderEntity): PlunderEntityKey?
----@field anchor fun(entity: PlunderEntity, options: PlunderTooltipOptions): prettyui.AnchoredTooltip?
+---@field anchor fun(entity: PlunderEntity, options: PlunderTooltipOptions): PrettyUI.AnchoredTooltip?
 ---@field tileSize fun(entity: PlunderEntity, fullSize: boolean?): integer, integer
 ---@field markerID string
 ---@field notificationEnabled? fun(): boolean
@@ -52,7 +46,7 @@
 ---@field entity PlunderEntity
 ---@field configID integer
 ---@field name string
----@field nameTooltip? prettyui.AnchoredTooltip
+---@field nameTooltip? PrettyUI.AnchoredTooltip
 ---@field tileGeometry? PlunderTileGeometry
 ---@field aabbState? PlunderAABBState
 ---@field aabbFill? ShapeInstance
@@ -523,7 +517,7 @@ local function createTracker(adapter, settings)
     end
 
     ---@param entity PlunderEntity
-    ---@return prettyui.AnchoredTooltip?
+    ---@return PrettyUI.AnchoredTooltip?
     function tracker:createTooltip(entity)
         if Settings:GetBool(self.settings.showName) ~= true then return nil end
         local parent = ensureHighlightLayer()
@@ -899,7 +893,7 @@ local enemiesTracker = createTracker({
 
 ---@type table<integer, NPC>
 local notifiedCats = {}
----@type table<prettyui.AchievementPopup, boolean>
+---@type table<PrettyUI.AchievementPopup, boolean>
 local catPopups = {}
 
 ---@return boolean
@@ -918,7 +912,7 @@ local function notifyCats(entities, center)
 
     for _, entity in ipairs(entities) do
         if entity.isValid and isNearby(entity, center) and not notifiedCats[entity.uid] then
-            ---@type prettyui.AchievementPopup?
+            ---@type PrettyUI.AchievementPopup?
             local popup
             popup = prettyui.AchievementPopup.show({
                 title = "CAT SPOTTED!",
